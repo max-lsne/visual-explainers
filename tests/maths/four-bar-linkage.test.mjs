@@ -24,18 +24,25 @@ test('the pen is where the formula puts it, and no bar changes its length', () =
 });
 
 test('the part that the page calls straight is at height 4, and its error agrees with the formula', () => {
-  // by hand: a = 180 degrees gives (0, 4) and a = 90 degrees gives (2, 4)
-  for (const length of [1, 2.6, 3.4, 3.6]) {
-    const { flat, spread } = measure(0.5, length), ys = [];
-    for (let i = 0; i <= 200000; i++) { const p = byHand(Math.PI * (0.5 + i / 400000)); if (p.x <= length / 2) ys.push(p.y); }
+  // by hand: a = 180 degrees gives (0, 4) and a = 90 degrees gives (2, 4). The low side ends where x is largest.
+  const half = Array.from({ length: 200001 }, (_, i) => byHand(Math.PI * i / 200000)), end = half.reduce((a, p, i) => (p.x > half[a].x ? i : a), 0);
+  for (const length of [1, 2.6, 3.4, 4, 4.4, 4.6]) {
+    const { flat, spread } = measure(0.5, length), ys = half.slice(end).filter((p) => p.x <= length / 2).map((p) => p.y);
     const error = ys.reduce((a, y) => Math.max(a, y)) - ys.reduce((a, y) => Math.min(a, y));
-    assert.ok(flat.every((p) => Math.abs(p.y / K - 4) < 0.02), 'every point must be near height 4');
+    assert.ok(flat.every((p) => Math.abs(p.y / K - 4) < 0.03), 'every point must be near height 4');
     assert.ok(Math.abs(spread / K - error) < 0.0001, `length ${length}: page ${(spread / K).toFixed(4)}, formula ${error.toFixed(4)}`);
   }
 });
 
-test('the text is right: under 0.01 over 3.6 units, and a pen 2% off the middle is six times worse', () => {
-  assert.ok(measure(0.5, 3.6).spread / K < 0.01);
-  for (const t of [0.48, 0.52]) assert.ok(measure(t, 3.6).spread > 6 * measure(0.5, 3.6).spread);
-  assert.ok(measure(0.5, 4).spread / K > 0.2, 'over 4 units the ends turn up');
+test('the part that the page checks has one height at each place, also for a pen off the middle', () => {
+  for (const t of [0.3, 0.4, 0.5, 0.7]) for (const length of [1, 3.4, 4.6]) {
+    const { flat } = measure(t, length);
+    for (let i = 1; i < flat.length; i++) assert.ok(flat[i].x < flat[i - 1].x, `pen at ${t}, length ${length}`);
+  }
+});
+
+test('the text is right: under 0.01 over 4 units, and a pen 2% off the middle is six times worse', () => {
+  assert.ok(measure(0.5, 4).spread / K < 0.01);
+  for (const t of [0.48, 0.52]) assert.ok(measure(t, 4).spread > 6 * measure(0.5, 4).spread);
+  assert.ok(measure(0.5, 4.6).spread / K > 0.02, 'near its ends the low side turns up');
 });

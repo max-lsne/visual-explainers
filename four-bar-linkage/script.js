@@ -10,7 +10,7 @@
   const O1 = { x: -2 * K, y: 0 }, O2 = { x: 2 * K, y: 0 }, LEG = 5 * K, CPL = 2 * K;
 
   const S = {
-    t: 0.5, runBU: 3.4,         // place of the pen on the coupler, length to check in units
+    t: 0.5, runBU: 4,           // place of the pen on the coupler, length to check in units
     phi: Math.PI, omega: 0.9,   // coupler angle; at pi the pen is in the middle of the straight part
     playing: false, dragging: false,
   };
@@ -62,13 +62,15 @@
   }
 
   // ---------- the closed curve of the pen, and how straight its low side is ----------
-  let curve = [], flat = [], ymin = 0, ymax = 1, spread = 0, yMid = 0, view = null;
-  const low = (p) => p.y < (ymin + ymax) / 2 && Math.abs(p.x) <= S.runBU * K / 2;
+  let curve = [], flat = [], spread = 0, yMid = 0, view = null;
+  // the low side goes from the point furthest to the right to the point furthest to the left, through phi = pi
+  let right = 0, left = TAU;
+  const low = (phi, x) => phi >= right && phi <= left && Math.abs(x) <= S.runBU * K / 2;
   function rebuild() {
     curve = [];
-    for (let i = 0, N = 1440; i < N; i++) { const phi = TAU * i / N, c = solve(phi); curve.push({ phi, x: c.P.x, y: c.P.y, C: c.C, D: c.D }); }
-    ymin = Math.min(...curve.map((p) => p.y)); ymax = Math.max(...curve.map((p) => p.y));
-    flat = curve.filter(low).sort((a, b) => a.x - b.x);
+    for (let i = 0, N = 3600; i < N; i++) { const phi = TAU * i / N, c = solve(phi); curve.push({ phi, x: c.P.x, y: c.P.y, C: c.C, D: c.D }); }
+    right = curve.reduce((a, p) => p.x > a.x ? p : a).phi; left = curve.reduce((a, p) => p.x < a.x ? p : a).phi;
+    flat = curve.filter((p) => low(p.phi, p.x));
     const ys = flat.map((p) => p.y), lo = Math.min(...ys), hi = Math.max(...ys);
     spread = hi - lo; yMid = (hi + lo) / 2;
     computeView(); updateReading();
@@ -133,7 +135,7 @@
     flat.forEach((p, i) => { i ? ctx.lineTo(UX(p.x), Y(p.y)) : ctx.moveTo(UX(p.x), Y(p.y)); });
     ctx.stroke();
     const pen = solve(S.phi).P;
-    if (low(pen)) { ctx.fillStyle = C.accentText; ctx.beginPath(); ctx.arc(UX(pen.x), Y(pen.y), 5, 0, TAU); ctx.fill(); }
+    if (low((S.phi % TAU + TAU) % TAU, pen.x)) { ctx.fillStyle = C.accentText; ctx.beginPath(); ctx.arc(UX(pen.x), Y(pen.y), 5, 0, TAU); ctx.fill(); }
     $('mag-label').textContent = Math.round(mag * view.k) + '×';   // height on this chart against height in the figure above
   }
 
@@ -167,7 +169,7 @@
   const ptEl = $('point'), rnEl = $('run');
   ptEl.value = Math.round(S.t * 100); rnEl.value = Math.round(S.runBU * 100);
   function fillSlider(el, v, min, max) { el.style.setProperty('--fill', (v - min) / (max - min) * 100 + '%'); }
-  function syncLabels() { fillSlider(ptEl, S.t * 100, 30, 70); fillSlider(rnEl, S.runBU * 100, 100, 400); }
+  function syncLabels() { fillSlider(ptEl, S.t * 100, 30, 70); fillSlider(rnEl, S.runBU * 100, 100, 460); }
   ptEl.addEventListener('input', () => { S.t = +ptEl.value / 100; syncLabels(); rebuild(); draw(); });
   rnEl.addEventListener('input', () => { S.runBU = +rnEl.value / 100; syncLabels(); rebuild(); draw(); });
   $('run-btn').addEventListener('click', () => setPlaying(!S.playing));
