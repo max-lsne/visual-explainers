@@ -126,11 +126,10 @@
       var av = Math.abs(e[j]); if (av > biteAbs) { biteAbs = av; biteJ = j; }
     }
     for (var jb = 0; jb < e.length; jb++) {
-      var deg = arch.nodes[jb].th * 180 / Math.PI;
-      if (deg >= 18 && deg <= 72 && Math.abs(e[jb]) >= biteAbs * 0.97) { biteJ = jb; biteAbs = Math.abs(e[jb]); break; }
+      if (jb >= 0.2 * N && jb <= 0.8 * N && Math.abs(e[jb]) >= biteAbs * 0.97) { biteJ = jb; biteAbs = Math.abs(e[jb]); break; }
     }
     var biteDeg = arch.nodes[biteJ].th * 180 / Math.PI;
-    var biteWhere = biteDeg < 18 ? "top" : (biteDeg > 72 ? "base" : "side");
+    var biteWhere = biteJ < 0.2 * N ? "top" : (biteJ > 0.8 * N ? "base" : "side");   // top and base are a fifth of the half arch each
     var margin = (half - biteAbs) / half;                // fraction of half-t left
 
     return {
@@ -338,7 +337,8 @@
     var e = r.e, half = r.arch.t / 2;
     var x0 = PADX, x1 = W - PADX, midY = (LAD_TOP + LAD_BOT) / 2, hh = (LAD_BOT - LAD_TOP) / 2 - 6;
     var xFor = function (j) { return x0 + (x1 - x0) * j / N; };
-    var yFor = function (ev) { return midY - clamp(ev / half, -1.4, 1.4) * hh; };
+    var far = Math.max.apply(null, e.map(Math.abs).concat(half));   // the stone gets thinner on this chart when the line goes far outside it
+    var yFor = function (ev) { return midY - ev / far * hh; };
 
     ctx.strokeStyle = withA(col.bad, 0.8); ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(x0, yFor(half)); ctx.lineTo(x1, yFor(half)); ctx.stroke();
@@ -347,9 +347,9 @@
     ctx.beginPath(); ctx.moveTo(x0, midY); ctx.lineTo(x1, midY); ctx.stroke(); ctx.setLineDash([]);
 
     ctx.fillStyle = col.text;
-    ctx.textAlign = "left"; ctx.fillText("outer edge of the stone", x0, LAD_TOP - fs * 0.3);
-    ctx.fillText("top", x0, LAD_BOT + fs);
-    ctx.textAlign = "center"; ctx.fillText("side", (x0 + x1) / 2, LAD_BOT + fs);
+    ctx.textAlign = "left"; ctx.fillText("top", x0, LAD_BOT + fs);
+    ctx.textAlign = "center"; ctx.fillText("outer edge of the stone", (x0 + x1) / 2, yFor(half) - fs * 0.4);
+    ctx.fillText("side", (x0 + x1) / 2, LAD_BOT + fs);
     ctx.textAlign = "right"; ctx.fillText("base", x1, LAD_BOT + fs);
 
     ctx.strokeStyle = accent; ctx.lineWidth = 2; ctx.lineJoin = "round"; ctx.textAlign = "left";

@@ -54,6 +54,15 @@ test('all three lines that the page draws stay inside the stone when the arch st
   }
 });
 
+test('the page names the place where the line is nearest to the edge', () => {
+  for (const [t, fill, rise] of [[90, 0, 100], [220, 0, 100], [90, 100, 100], [90, 0, 30], [60, 50, 60]]) {
+    const r = arch(t, fill, rise), worst = Math.max(...r.e.map(Math.abs)), share = r.biteJ / (r.e.length - 1);
+    assert.ok(Math.abs(r.e[r.biteJ]) >= 0.97 * worst);
+    assert.equal(r.biteWhere, share < 0.2 ? 'top' : share > 0.8 ? 'base' : 'side', `height ${rise}`);
+  }
+  assert.equal(arch(90, 0, 30).biteWhere, 'base'); // a flat arch ends at 33 degrees, so "side" would be wrong there
+});
+
 test('the button adds enough earth to make the first arch stand', () => {
   assert.equal(arch(90).stands, false);
   const fill = page.packTarget({ rise: 100, t: 90, fill: 0, line: 'min' });
