@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A short tour from a space-filling curve</title>
+  <meta name="description" content="Sort points by their position along a Hilbert curve and join them in that order: a short closed tour from one sort.">
+  <link rel="icon" href="../shared/favicon.svg">
+  <link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+  <main class="wrap">
+    <p class="back"><a href="../index.html">All 12 explainers</a></p>
+    <h1>A short tour from a space-filling curve</h1>
+    <p class="intro">The line visits every point once and comes back. The only work is one sort: by position along a Hilbert curve. Drag any point.</p>
+
+    <div class="demo" id="demo">
+      <div>
+        <div class="verdict" id="verdict"><span class="dot"></span><span id="verdict-text"></span><small id="verdict-sub"></small></div>
+        <div class="stage"><canvas id="fig" role="img" width="520" height="520" aria-label="Points in a square joined by one closed line. A green ring marks the first point. The mouse or a finger can drag a point."></canvas></div>
+        <div class="legend" aria-hidden="true">
+          <span><i class="dot" style="--key: var(--accent)"></i> point</span>
+          <span><i class="ring" style="--key: var(--good)"></i> first point</span>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="ctl">
+          <span class="name" id="show-name">Visit the points</span>
+          <div class="seg" id="show" role="group" aria-labelledby="show-name">
+            <button type="button" data-v="hilbert" aria-pressed="true">Along the curve</button>
+            <button type="button" data-v="row" aria-pressed="false">By height</button>
+            <button type="button" data-v="scatter" aria-pressed="false">Random order</button>
+          </div>
+        </div>
+        <div class="ctl">
+          <label for="n">Points <span class="val" id="n-v">48</span></label>
+          <input type="range" id="n" min="4" max="200" step="1" value="48">
+        </div>
+        <div class="actions">
+          <button id="thread-btn" type="button">Show the curve</button>
+          <button id="scatter-btn" type="button">New points</button>
+        </div>
+        <div class="reading">
+          <div class="row"><span class="k">Tour along the curve (square side = 1)</span><span class="v" id="r-hil"></span></div>
+          <div class="row"><span class="k">Tour by height</span><span class="v" id="r-row"></span></div>
+          <div class="row"><span class="k">Tour in random order</span><span class="v" id="r-sca"></span></div>
+        </div>
+      </div>
+    </div>
+    <p class="keys">Keys: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> order, <kbd>+</kbd> <kbd>−</kbd> points (<kbd>Shift</kbd> for 10), <kbd>T</kbd> curve, <kbd>R</kbd> new points.</p>
+    <p class="sr-only" id="live" aria-live="polite"></p>
+
+    <section class="how">
+      <h2>How it works</h2>
+      <p>A Hilbert curve is one line that passes through every cell of a grid. Two places that are close on the line are also close in the square. So points sorted along the line make a tour with mostly short steps.</p>
+      <p>The page puts each point in a 1024 × 1024 grid, computes the number of its cell along the curve, sorts by that number and joins the points.</p>
+      <p>This is a heuristic. It does not find the shortest tour, and the line can cross itself. With very few points another order can be shorter. The lengths on the page are measured, not estimated.</p>
+    </section>
+
+    <footer><a href="https://github.com/max-lsne/visual-explainers/tree/main/space-filling-tour">Source code</a></footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>

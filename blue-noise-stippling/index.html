@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shading a picture with dots only</title>
+  <meta name="description" content="Two ways to place the same number of dots to make a grey picture: blue noise is even, plain random is patchy.">
+  <link rel="icon" href="../shared/favicon.svg">
+  <link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+  <main class="wrap">
+    <p class="back"><a href="../index.html">All 12 explainers</a></p>
+    <h1>Shading a picture with dots only</h1>
+    <p class="intro">All dots have the same size. Dark areas only have more of them. Compare the two ways to place the same number of dots.</p>
+
+    <div class="demo" id="demo">
+      <div>
+        <div class="verdict" id="verdict"><span class="dot"></span><span id="verdict-text"></span><small id="verdict-sub"></small></div>
+        <div class="stage"><canvas id="fig" role="img" width="520" height="520" aria-label="A sheet of light paper with small dark dots. The dots are close together where the picture is dark and far apart where it is light."></canvas></div>
+      </div>
+      <div class="controls">
+        <div class="ctl">
+          <span class="name" id="method-name">How the dots are placed</span>
+          <div class="seg" id="method-seg" role="group" aria-labelledby="method-name">
+            <button type="button" data-m="blue" aria-pressed="true">Blue noise</button>
+            <button type="button" data-m="white" aria-pressed="false">Plain random</button>
+          </div>
+        </div>
+        <div class="ctl">
+          <span class="name" id="target-name">Picture</span>
+          <div class="seg" id="target-seg" role="group" aria-labelledby="target-name">
+            <button type="button" data-t="bulb" aria-pressed="true">Ball</button>
+            <button type="button" data-t="ramp" aria-pressed="false">Ramp</button>
+            <button type="button" data-t="band" aria-pressed="false">Band</button>
+          </div>
+        </div>
+        <div class="ctl">
+          <label for="rmin">Smallest gap between dots <span class="val" id="rmin-v">0.019</span></label>
+          <input type="range" id="rmin" min="0.013" max="0.028" step="0.001" value="0.019">
+        </div>
+        <div class="actions">
+          <button class="main" id="play-btn" type="button">Draw again</button>
+          <button id="target-btn" type="button">Hide picture</button>
+          <button id="reseed-btn" type="button">New dots</button>
+        </div>
+        <div class="reading">
+          <div class="row"><span class="k">Dots</span><span class="v" id="r-count"></span></div>
+          <div class="row"><span class="k">Tone error</span><span class="v" id="r-err"></span></div>
+        </div>
+      </div>
+    </div>
+    <p class="keys">Keys: <kbd>1</kbd> <kbd>2</kbd> placement, <kbd>+</kbd> <kbd>−</kbd> gap, <kbd>T</kbd> picture, <kbd>Space</kbd> draw again, <kbd>R</kbd> new dots.</p>
+    <p class="sr-only" id="live" aria-live="polite"></p>
+
+    <section class="how">
+      <h2>How it works</h2>
+      <p>Plain random keeps a dot with a chance equal to the darkness at that spot. The average is right, but the dots do not know about each other, so they form clumps and holes.</p>
+      <p>Blue noise gives each dot a free zone. Its radius is <span class="math">gap ÷ √darkness</span>, so dark spots get small zones. A new dot is kept only if it is outside the zones of its neighbours. This is Bridson's method with a radius that changes.</p>
+      <p>Tone error: cut the picture into squares of about 12 dots, compare the count in each with the count it should have, and take the root mean square difference, divided by the mean count. Tones lighter than 10% are drawn as 10%.</p>
+    </section>
+
+    <footer><a href="https://github.com/max-lsne/visual-explainers/tree/main/blue-noise-stippling">Source code</a></footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lloyd relaxation: spreading points evenly</title>
+  <meta name="description" content="Move every point to the centre of its own area, again and again. A random cloud becomes an even pattern.">
+  <link rel="icon" href="../shared/favicon.svg">
+  <link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+  <main class="wrap">
+    <p class="back"><a href="../index.html">All 12 explainers</a></p>
+    <h1>Lloyd relaxation: spreading points evenly</h1>
+    <p class="intro">Each point owns the area that is closest to it. Move every point to the centre of its area, and repeat. The points spread out evenly.</p>
+
+    <div class="demo" id="demo">
+      <div>
+        <div class="verdict" id="verdict"><span class="dot"></span><span id="verdict-text"></span><small id="verdict-sub"></small></div>
+        <div class="stage"><canvas id="fig" role="img" width="520" height="520" aria-label="A square cut into cells, one for each point. At each step every point moves to the centre of its cell and the cells become more equal."></canvas></div>
+        <div class="legend" aria-hidden="true">
+          <span><i class="dot" style="--key: var(--ink)"></i> point</span>
+          <span><i class="dot" style="--key: var(--gold)"></i> centre of its cell</span>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="ctl">
+          <span class="name" id="shape-name">Start from</span>
+          <div class="seg" id="shape-seg" role="group" aria-labelledby="shape-name">
+            <button type="button" data-s="uniform" aria-pressed="true">Random</button>
+            <button type="button" data-s="clustered" aria-pressed="false">Clusters</button>
+            <button type="button" data-s="corner" aria-pressed="false">One corner</button>
+          </div>
+        </div>
+        <div class="ctl">
+          <label for="count">Points <span class="val" id="count-v">80</span></label>
+          <input type="range" id="count" min="10" max="180" step="5" value="80">
+        </div>
+        <div class="actions">
+          <button class="main" id="play-btn" type="button">Run</button>
+          <button id="step-btn" type="button">One step</button>
+          <button id="reseed-btn" type="button">New points</button>
+        </div>
+        <div class="reading">
+          <div class="row"><span class="k">Steps</span><span class="v" id="r-iter"></span></div>
+          <div class="row"><span class="k">Mean move in the last step</span><span class="v" id="r-drift"></span></div>
+          <div class="row"><span class="k">Spread of cell areas at the start</span><span class="v" id="r-cv0"></span></div>
+          <div class="row"><span class="k">Spread of cell areas now</span><span class="v" id="r-cv"></span></div>
+        </div>
+        <div class="stage"><canvas id="plot" role="img" aria-label="Chart of the mean move in each step, on a log scale."></canvas></div>
+      </div>
+    </div>
+    <p class="keys">Keys: <kbd>Space</kbd> run or pause, <kbd>→</kbd> one step, <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> start shape, <kbd>+</kbd> <kbd>−</kbd> points, <kbd>R</kbd> new points.</p>
+    <p class="sr-only" id="live" aria-live="polite"></p>
+
+    <section class="how">
+      <h2>How it works</h2>
+      <p>The area of a point is its Voronoi cell: all places that are closer to it than to any other point. The page builds each cell from the square, and cuts it once for every other point, along the line halfway between the two.</p>
+      <p>Then each point moves to the centre of mass of its cell, and the cells are built again. This is Lloyd's algorithm. A pattern where no point needs to move is a centroidal Voronoi tessellation.</p>
+      <p>The spread is the standard deviation of the cell areas divided by their mean. The run pauses after 80 steps, or when the mean move is under 0.00006 of the side. The move gets smaller overall, but it can go up for a few steps.</p>
+    </section>
+
+    <footer><a href="https://github.com/max-lsne/visual-explainers/tree/main/voronoi-relaxation">Source code</a></footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
