@@ -1,7 +1,8 @@
 /* A stone arch and its line of thrust (Heyman's safe theorem).
    Half of the arch is cut into pieces at angle th from the top. Each carries its own weight and the earth above it.
    For a sideways push H and a height yc at the top, the line crosses each joint at a distance from the centre line of
-     e(th) = Mc / N,  N = sqrt(H^2 + V^2),  Mc = sum dW (x_i - x) - H (yc - y),  V = weight from the top to th.
+     e(th) = Mc / N,  N = H cos(th) + V sin(th),  Mc = sum dW (x_i - x) - H (yc - y),  V = weight from the top to th.
+   N is the part of the push that goes through the joint at a right angle.
    The line is inside the stone where |e| <= t/2. The page sweeps H and yc. The thinnest arch that still holds
    a line is tmin, and the safety factor is t / tmin. Units: half span = 1, stone density = 1, earth 0.9. */
 (function () {
@@ -32,18 +33,13 @@
     var nodes = [];
     var Wc = 0, WXc = 0;
     for (var j = 0; j <= N; j++) {
-      var th = j * dth;
+      // the joint, and the piece between this joint and the one before it
+      var th = j * dth, mid = th - dth / 2;
       var x = R * Math.sin(th), y = R * (1 - Math.cos(th));
-      var ox = Math.sin(th), oy = -Math.cos(th);       // outward radial unit
-      var ds = R * dth;
-      var dWself = t * ds;
-      var extY = y - (t / 2) * Math.cos(th);
-      var fillH = Math.max(0, extY - ySurf);
-      var dxFill = Math.max(0, (R + t / 2) * Math.cos(th)) * dth;
-      var dWfill = GAMMA * fillH * dxFill;
-      var dW = dWself + dWfill;
-      Wc += dW; WXc += dW * x;
-      nodes.push({ th: th, x: x, y: y, ox: ox, oy: oy, dW: dW, Wc: Wc, WXc: WXc });
+      var fillH = Math.max(0, R * (1 - Math.cos(mid)) - (t / 2) * Math.cos(mid) - ySurf);
+      var dW = j === 0 ? 0 : t * R * dth + GAMMA * fillH * (R + t / 2) * Math.cos(mid) * dth;
+      Wc += dW; WXc += dW * R * Math.sin(mid);
+      nodes.push({ th: th, x: x, y: y, ox: Math.sin(th), oy: -Math.cos(th), cos: Math.cos(th), sin: Math.sin(th), dW: dW, Wc: Wc, WXc: WXc });
     }
     return { nodes: nodes, R: R, t: t, tfrac: tfrac, alpha: alpha, ySurf: ySurf,
              sprExtY: sprExtY, crownExtY: crownExtY, W: Wc, f: f };
@@ -54,40 +50,53 @@
     var nodes = arch.nodes, e = new Array(nodes.length);
     for (var j = 0; j < nodes.length; j++) {
       var nd = nodes[j];
-      var V = nd.Wc, Nf = Math.hypot(H, V);
+      var Nf = H * nd.cos + nd.Wc * nd.sin;   // the part of the push that goes through the joint
       var Mc = (nd.WXc - nd.x * nd.Wc) - H * (yc - nd.y);
       e[j] = Mc / Nf;
     }
     return e;
   }
 
-  // for a fixed H, the yc that centres the line, and its worst |e|
-  function bestYc(arch, H) {
-    var t = arch.t, lo = -t * 0.9, hi = t * 0.9, best = { max: Infinity, yc: 0, e: null };
-    for (var i = 0; i <= 48; i++) {
-      var yc = lo + (hi - lo) * i / 48;
-      var e = profile(arch, H, yc), mx = 0;
-      for (var j = 0; j < e.length; j++) { var a = Math.abs(e[j]); if (a > mx) mx = a; }
-      if (mx < best.max) best = { max: mx, yc: yc, e: e };
+  // the place in lo..hi where f is smallest, for an f with one valley (golden section search)
+  function lowest(lo, hi, f) {
+    var g = (Math.sqrt(5) - 1) / 2, a = hi - g * (hi - lo), b = lo + g * (hi - lo), fa = f(a), fb = f(b);
+    for (var i = 0; i < 32; i++) {
+      if (fa < fb) { hi = b; b = a; fb = fa; a = hi - g * (hi - lo); fa = f(a); }
+      else { lo = a; a = b; fa = fb; b = lo + g * (hi - lo); fb = f(b); }
     }
-    return best;
+    return fa < fb ? a : b;
   }
 
-  // sweep H: the best-centred line overall (→ t_min), and the admissible band
+  // for one H, the yc that keeps the line nearest to the centre line, and the largest |e| that is left
+  function bestYc(arch, H) {
+    var worst = function (yc) {
+      for (var m = 0, j = 0; j <= N; j++) {
+        var nd = arch.nodes[j];
+        m = Math.max(m, Math.abs(nd.WXc - nd.x * nd.Wc - H * (yc - nd.y)) / (H * nd.cos + nd.Wc * nd.sin));
+      }
+      return m;
+    };
+    var yc = lowest(-0.2 * arch.R, 0.2 * arch.R, worst);
+    return { max: worst(yc), yc: yc, e: profile(arch, H, yc) };
+  }
+
+  // the best line over all H gives tmin; the smallest and largest H that keep the line in the stone give the two other lines
   function analyse(arch) {
-    var half = arch.t / 2;
-    var Hlo = 0.05 * arch.W, Hhi = 4 * arch.W, steps = 90;
-    var best = { max: Infinity, H: 0, yc: 0, e: null };
-    var Hmin = null, Hmax = null;
-    for (var i = 0; i <= steps; i++) {
-      var H = Hlo + (Hhi - Hlo) * i / steps;
-      var b = bestYc(arch, H);
-      if (b.max < best.max) best = { max: b.max, H: H, yc: b.yc, e: b.e };
-      if (b.max <= half) { if (Hmin === null) Hmin = H; Hmax = H; }
+    var half = arch.t / 2, lo = 0.05 * arch.W, hi = 4 * arch.W, steps = 60, d = (hi - lo) / steps;
+    var worst = function (H) { return bestYc(arch, H).max; };
+    var H = lo, low = Infinity;
+    for (var i = 0; i <= steps; i++) { var w = worst(lo + i * d); if (w < low) { low = w; H = lo + i * d; } }
+    H = lowest(Math.max(lo, H - d), Math.min(hi, H + d), worst);
+    var best = bestYc(arch, H), stands = best.max <= half;
+    // the end of the range of good H on the side of "out"
+    function edge(out) {
+      if (worst(out) <= half) return out;
+      for (var a = H, b = out, k = 0; k < 24; k++) { var m = (a + b) / 2; if (worst(m) <= half) a = m; else b = m; }
+      return a;
     }
     return {
-      tmin: 2 * best.max, best: best,
-      Hmin: Hmin, Hmax: Hmax, stands: Hmin !== null
+      tmin: 2 * best.max, best: { max: best.max, H: H, yc: best.yc, e: best.e },
+      Hmin: stands ? edge(lo) : null, Hmax: stands ? edge(hi) : null, stands: stands
     };
   }
 
