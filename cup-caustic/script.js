@@ -109,7 +109,8 @@
     const d = S.dist / 100;
     if (d < 0.08) return { name: 'almost a point', note: 'the light comes back to the centre', cusps: 'too small to see', known: false };
     if (Math.abs(d - 1) < 0.04) return { name: 'cardioid', note: 'the light is on the wall', cusps: '1', known: true };
-    if (d < 1) return { name: 'no special name', note: 'the light is inside', cusps: '2', known: false };
+    // a source inside has four cusps; one is outside the mirror when it is more than R/3 from the centre
+    if (d < 1) return { name: 'no special name', note: 'the light is inside', cusps: d <= 1 / 3 ? '4' : '4, one outside the mirror', known: false };
     return { name: d >= 5.4 ? 'nearly a nephroid' : 'no special name', note: d >= 5.4 ? 'the light is far away' : 'the light is outside', cusps: '2', known: false };
   }
 
