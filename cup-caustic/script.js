@@ -272,7 +272,7 @@
   function placeFrom(q) {
     const a = Math.atan2(q.y, q.x);
     S.aim = ((Math.round(a * 180 / Math.PI) % 360) + 360) % 360;
-    if (S.mode === 'point') S.dist = Math.max(0, Math.min(600, Math.round(Math.hypot(q.x, q.y) * 100)));
+    if (S.mode === 'point') S.dist = Math.max(0, Math.min(600, Math.round(Math.hypot(q.x, q.y) * 20) * 5));
   }
   // on touch only a grab near the light starts a drag, so a swipe elsewhere still scrolls the page
   function nearLight(q) {
