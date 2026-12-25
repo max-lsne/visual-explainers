@@ -1,5 +1,6 @@
 /* What each spot in a room can see.
-   For every open grid cell: build the visibility polygon of its centre (rays to every wall end and just beside it, nearest hit, sorted by angle), and score the cell by polygon area / open floor area.
+   For every open grid cell: build the visibility polygon of its centre (rays to every wall end and wall
+   crossing and just beside it, nearest hit, sorted by angle), and score the cell by polygon area / open floor area.
    Cost: one polygon per cell, each O(E^2) for E wall segments. The work is cut into 14 ms slices. */
 (() => {
   'use strict';
@@ -37,7 +38,7 @@
     { a: { x: 1, y: 1 }, b: { x: 0, y: 1 } }, { a: { x: 0, y: 1 }, b: { x: 0, y: 0 } },
   ];
 
-  let segs = [], obstacles = [];
+  let segs = [], targets = [], obstacles = [];
   function buildScene() {
     const r = mulberry32(S.seed * 2654435761 >>> 0);
     const polys = [], loose = [];
@@ -58,6 +59,12 @@
     segs = BOX.slice();
     for (const poly of obstacles) for (const e of polyEdges(poly)) segs.push(e);
     for (const s of loose) segs.push(s);
+    // a view can only change direction at the end of a wall or where two walls cross
+    targets = segs.flatMap((s) => [s.a, s.b]);
+    for (const s of loose) for (const o of segs) {
+      const dx = s.b.x - s.a.x, dy = s.b.y - s.a.y, t = o === s ? null : raySeg(s.a.x, s.a.y, dx, dy, o.a.x, o.a.y, o.b.x, o.b.y);
+      if (t !== null && t < 1) targets.push({ x: s.a.x + t * dx, y: s.a.y + t * dy });
+    }
   }
 
   function inPoly(p, poly) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if (((a.y > p.y) !== (b.y > p.y)) && (p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x)) c = !c; } return c; }
@@ -67,7 +74,7 @@
   const EPS = 1e-9;
   function raySeg(px, py, dx, dy, ax, ay, bx, by) { const ex = bx - ax, ey = by - ay, denom = dx * ey - dy * ex; if (Math.abs(denom) < 1e-15) return null; const t = ((ax - px) * ey - (ay - py) * ex) / denom, u = ((ax - px) * dy - (ay - py) * dx) / denom; if (t > EPS && u >= -EPS && u <= 1 + EPS) return t; return null; }
   function castDir(L, dx, dy) { let best = Infinity; for (const s of segs) { const t = raySeg(L.x, L.y, dx, dy, s.a.x, s.a.y, s.b.x, s.b.y); if (t !== null && t < best) best = t; } return isFinite(best) ? best : null; }
-  function visibility(L) { const EW = 1e-5, angles = []; for (const s of segs) for (const p of [s.a, s.b]) { const base = Math.atan2(p.y - L.y, p.x - L.x); angles.push(base - EW, base, base + EW); } const hits = []; for (const a of angles) { const t = castDir(L, Math.cos(a), Math.sin(a)); if (t !== null) hits.push({ x: L.x + Math.cos(a) * t, y: L.y + Math.sin(a) * t }); } hits.sort((p, q) => Math.atan2(p.y - L.y, p.x - L.x) - Math.atan2(q.y - L.y, q.x - L.x)); const poly = []; for (const h of hits) { const last = poly[poly.length - 1]; if (!last || Math.hypot(last.x - h.x, last.y - h.y) > 1e-7) poly.push(h); } return poly; }
+  function visibility(L) { const EW = 1e-5, angles = []; for (const p of targets) { const base = Math.atan2(p.y - L.y, p.x - L.x); angles.push(base - EW, base, base + EW); } const hits = []; for (const a of angles) { const t = castDir(L, Math.cos(a), Math.sin(a)); if (t !== null) hits.push({ x: L.x + Math.cos(a) * t, y: L.y + Math.sin(a) * t }); } hits.sort((p, q) => Math.atan2(p.y - L.y, p.x - L.x) - Math.atan2(q.y - L.y, q.x - L.x)); const poly = []; for (const h of hits) { const last = poly[poly.length - 1]; if (!last || Math.hypot(last.x - h.x, last.y - h.y) > 1e-7) poly.push(h); } return poly; }
   function area(poly) { let a = 0; for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length]; a += p.x * q.y - q.x * p.y; } return Math.abs(a) / 2; }
   function roomArea() { let a = 1; for (const poly of obstacles) a -= area(poly); return a; }
 

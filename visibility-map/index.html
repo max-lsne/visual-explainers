@@ -53,7 +53,7 @@
 
     <section class="how">
       <h2>How it works</h2>
-      <p>For each cell, the page sends a ray to every wall end, and one ray just to each side of it. Each ray stops at the first wall it hits. The stop points, joined in order of angle, are the edge of what you can see. This shape is the visibility polygon.</p>
+      <p>For each cell, the page sends a ray to every wall end and every place where two walls cross, and one ray just to each side of it. Each ray stops at the first wall it hits. The stop points, joined in order of angle, are the edge of what you can see. This shape is the visibility polygon.</p>
       <p>The score of a cell is the area of its polygon divided by the area of the open floor.</p>
       <p>One polygon is needed for each open cell, so a grid twice as fine costs four times as much work. That is why the map fills in over a moment.</p>
     </section>
