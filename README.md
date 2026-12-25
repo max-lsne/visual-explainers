@@ -55,7 +55,7 @@ The tests found wrong results in four of the experiments. The commits that start
 - **visibility-map**: it scores the centre of each grid cell, not each point of the floor.
 - **cup-caustic**: it crosses 1,200 rays with their neighbours. The curve is a line through these points.
 - **fastest-track**: it is a simulation with steps of 1/480 of a second. The times are within 0.003 seconds of the exact ones.
-- **four-bar-linkage**: it measures the path at 1,440 positions of the short bar.
+- **four-bar-linkage**: it measures the path at 3,600 positions of the short bar.
 - **stone-arch**: it cuts half of the arch into 72 pieces and searches for the best line. A bare half circle gives 0.1074 of the radius, and the published value is 0.1075. The stones cannot slide or break in this model.
 - **voronoi-relaxation**: it pauses after 80 steps, often before the points stop.
 - **space-filling-tour**: the tour is short, but it is not the shortest.
