@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shortest path around obstacles</title>
+  <meta name="description" content="Drag two dots around a room of blocks and see the shortest route, found with a visibility graph and Dijkstra.">
+  <link rel="icon" href="../shared/favicon.svg">
+  <link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+  <main class="wrap">
+    <p class="back"><a href="../index.html">All 12 explainers</a></p>
+    <h1>Shortest path around obstacles</h1>
+    <p class="intro">Drag the two dots. The gold line is always the shortest route that does not cross a block.</p>
+
+    <div class="demo" id="demo">
+      <div>
+        <div class="verdict" id="verdict"><span class="dot"></span><span id="verdict-text"></span><small id="verdict-sub"></small></div>
+        <div class="stage"><canvas id="fig" tabindex="0" role="img" width="520" height="520" aria-label="A square room with dark blocks. A gold line goes from the start dot to the goal dot and bends at block corners. Arrow keys move the goal."></canvas></div>
+        <div class="legend" aria-hidden="true">
+          <span><i class="dot" style="--key: var(--accent)"></i> start</span>
+          <span><i class="dot" style="--key: var(--teal)"></i> goal</span>
+          <span><i style="--key: var(--gold)"></i> shortest route</span>
+          <span><i class="dash" style="--key: var(--teal)"></i> straight line</span>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="ctl">
+          <span class="name" id="scene-name">Room</span>
+          <div class="seg" id="scene-seg" role="group" aria-labelledby="scene-name">
+            <button type="button" data-s="blocks" aria-pressed="true">Blocks</button>
+            <button type="button" data-s="slabs" aria-pressed="false">Slabs</button>
+            <button type="button" data-s="scatter" aria-pressed="false">Small blocks</button>
+          </div>
+        </div>
+        <div class="ctl">
+          <label for="density">Amount of blocks <span class="val" id="density-v">5</span></label>
+          <input type="range" id="density" min="2" max="9" step="1" value="5">
+        </div>
+        <div class="actions">
+          <button class="main" id="replay-btn" type="button">Show the search</button>
+          <button id="graph-btn" type="button" aria-pressed="false">Graph</button>
+          <button id="reseed-btn" type="button">New room</button>
+        </div>
+        <div class="reading">
+          <div class="row"><span class="k">Route length (room side = 1)</span><span class="v" id="r-len"></span></div>
+          <div class="row"><span class="k">Straight line</span><span class="v" id="r-straight"></span></div>
+          <div class="row"><span class="k">Route ÷ straight line</span><span class="v" id="r-detour"></span></div>
+          <div class="row"><span class="k">Bends</span><span class="v" id="r-bends"></span></div>
+          <div class="row"><span class="k">Graph points settled</span><span class="v" id="r-settled"></span></div>
+        </div>
+      </div>
+    </div>
+    <p class="keys">Keys: <kbd>Space</kbd> show the search, <kbd>G</kbd> graph, <kbd>+</kbd> <kbd>−</kbd> amount of blocks, <kbd>R</kbd> new room. With the figure focused, arrow keys move the goal and <kbd>Enter</kbd> switches to the start.</p>
+    <p class="sr-only" id="live" aria-live="polite"></p>
+
+    <section class="how">
+      <h2>How it works</h2>
+      <p>A shortest route around blocks is made of straight lines, and it bends only at block corners. So the page joins every pair of corners that can see each other. This is the visibility graph. Press Graph to see it.</p>
+      <p>Dijkstra's algorithm then finds the shortest walk through the graph. It always settles the nearest open point next, and stops when it settles the goal. Press "Show the search" to watch the order.</p>
+      <p>The dashed line is the straight distance. No route can be shorter than that.</p>
+    </section>
+
+    <footer><a href="https://github.com/max-lsne/visual-explainers/tree/main/shortest-path">Source code</a></footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>

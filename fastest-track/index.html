@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The fastest track is not the straight line</title>
+  <meta name="description" content="Three beads slide from A to B with no friction: on a straight line, a circle arc and a cycloid. The cycloid is first.">
+  <link rel="icon" href="../shared/favicon.svg">
+  <link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+  <main class="wrap">
+    <p class="back"><a href="../index.html">All 12 explainers</a></p>
+    <h1>The fastest track is not the straight line</h1>
+    <p class="intro">Three beads start together at A and slide to B with no friction. The straight line is the shortest way. It is not the fastest. Drag B.</p>
+
+    <div class="demo" id="demo">
+      <div>
+        <div class="verdict" id="verdict"><span class="dot"></span><span id="verdict-text"></span><small id="verdict-sub"></small></div>
+        <div class="stage"><canvas id="mech" role="img" width="560" height="330" aria-label="Three tracks from A down to B: a straight line, a circle arc and a cycloid. A bead slides on each one."></canvas></div>
+        <div class="stage"><canvas id="trace" role="img" width="560" height="150" aria-label="Chart of the part of each track that is done, against time."></canvas></div>
+        <div class="legend" aria-hidden="true">
+          <span><i style="--key: var(--slate)"></i> straight line</span>
+          <span><i style="--key: var(--gold)"></i> circle arc</span>
+          <span><i style="--key: var(--accent)"></i> cycloid</span>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="ctl">
+          <label for="reach">Distance to the side <span class="val" id="reach-v">320</span></label>
+          <input type="range" id="reach" min="120" max="420" step="4" value="320">
+        </div>
+        <div class="ctl">
+          <label for="drop">Height of the drop <span class="val" id="drop-v">150</span></label>
+          <input type="range" id="drop" min="40" max="220" step="4" value="150">
+        </div>
+        <div class="actions"><button class="main" id="drop-btn" type="button">Race again</button></div>
+        <div class="reading">
+          <div class="row"><span class="k">Straight line</span><span class="v" id="r-line"></span></div>
+          <div class="row"><span class="k">Circle arc</span><span class="v" id="r-arc"></span></div>
+          <div class="row"><span class="k">Cycloid</span><span class="v" id="r-cyc"></span></div>
+          <div class="row"><span class="k">Time the cycloid saves against the line</span><span class="v good" id="r-margin"></span></div>
+        </div>
+      </div>
+    </div>
+    <p class="keys">Keys: <kbd>Space</kbd> race again.</p>
+    <p class="sr-only" id="live" aria-live="polite"></p>
+
+    <section class="how">
+      <h2>How it works</h2>
+      <p>A bead that starts steeply is fast early, and it stays fast. The gain is larger than the cost of a longer track. The best balance is a cycloid: the curve that a point on the rim of a rolling wheel draws. When B is far to the side, the best track even goes below B and comes up again.</p>
+      <p>The page finds the cycloid that passes through A and B, then moves each bead in steps of 1/480 of a second with the pull of gravity along its track. The times come from this simulation. The tests compare them with the exact formula, <span class="math">T = θ√(a/g)</span>.</p>
+      <p>Gravity is 1,400 units per second squared here, so the times are for this page only.</p>
+    </section>
+
+    <footer><a href="https://github.com/max-lsne/visual-explainers/tree/main/fastest-track">Source code</a></footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>

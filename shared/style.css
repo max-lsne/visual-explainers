@@ -1,0 +1,140 @@
+/* One stylesheet for the gallery and the 12 pages.
+   Colours named "-text" are safe for text: at least 4.5:1 on every background here.
+   No web fonts: the pages make no request to another site. */
+
+:root {
+  color-scheme: light dark;
+
+  --bg: #f6f3ec;
+  --panel: #ebe6da;
+  --rule: #d5cdbd;
+  --ink: #22201a;
+  --ink-2: #4c463a;
+  --ink-3: #5d5647;
+
+  --good: #4f8a4a;    --good-text: #2f6529;    --good-soft: #dbe7d5;
+  --gold: #bd8a1c;    --gold-text: #71500a;    --gold-soft: #f1e7c9;
+  --bad: #a3402b;     --bad-text: #8f3422;     --bad-soft: #f0d8d0;
+  --accent: #a55731;  --accent-text: #84431f;  --on-accent: #ffffff;
+  --teal: #2f7d6b;    --teal-text: #1f5a4d;    --teal-soft: #d8e5e4;
+  --slate: #637883;   --slate-text: #45585f;
+  --blue: #4f7f95;    --blue-text: #2f566b;
+
+  --serif: ui-serif, "Iowan Old Style", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121412;
+    --panel: #1b1e1a;
+    --rule: #343a31;
+    --ink: #e8e5d9;
+    --ink-2: #b9b5a5;
+    --ink-3: #a5a192;
+
+    --good: #7bb36f;    --good-text: #8cc480;    --good-soft: #1d2f1a;
+    --gold: #d9ac43;    --gold-text: #dfb552;    --gold-soft: #352d12;
+    --bad: #d67a63;     --bad-text: #e8937e;     --bad-soft: #3a1c14;
+    --accent: #d07e52;  --accent-text: #e39b70;  --on-accent: #130b06;
+    --teal: #4faa92;    --teal-text: #6cc4ab;    --teal-soft: #15302c;
+    --slate: #8ba3ad;   --slate-text: #a4bcc5;
+    --blue: #87aabd;    --blue-text: #8fb9d0;
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--sans); }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 18px 24px 40px; }
+a { color: var(--accent-text); text-underline-offset: 3px; }
+h1 { font: 600 2rem/1.15 var(--serif); letter-spacing: -.01em; margin: 6px 0 6px; }
+h2 { font: 600 1.25rem/1.25 var(--serif); margin: 0 0 8px; }
+.back { margin: 0; font-size: 14px; }
+.intro { margin: 0 0 14px; color: var(--ink-2); max-width: 125ch; }
+.math { font-family: var(--mono); font-size: .9em; }
+:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* the demo: figure on the left, controls on the right, one column on a phone */
+.demo { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px; align-items: start;
+        background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; padding: 16px; }
+.stage { background: var(--bg); border: 1px solid var(--rule); border-radius: 8px; padding: 6px; }
+.stage + .stage { margin-top: 10px; }
+.stage canvas { display: block; width: 100%; height: auto; touch-action: pan-y pinch-zoom; }
+
+.verdict { display: flex; align-items: baseline; gap: 10px; min-height: 40px; margin-bottom: 10px; padding: 8px 12px;
+           background: var(--bg); border: 1px solid var(--rule); border-radius: 8px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.verdict .dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--ink-3); }
+.verdict small { margin-left: auto; font-size: 12.5px; color: var(--ink-2); text-align: right; }
+.v-good { background: var(--good-soft); border-color: var(--good); }  .v-good .dot { background: var(--good); }
+.v-info { background: var(--teal-soft); border-color: var(--teal); }  .v-info .dot { background: var(--teal); }
+.v-warn { background: var(--gold-soft); border-color: var(--gold); }  .v-warn .dot { background: var(--gold); }
+.v-bad  { background: var(--bad-soft);  border-color: var(--bad); }   .v-bad  .dot { background: var(--bad); }
+
+.controls { display: grid; gap: 14px; }
+.ctl label, .ctl .name { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
+.ctl .val { font: 500 13px var(--mono); color: var(--accent-text); }
+.ctl[hidden] { display: none; }
+.note { margin: 6px 0 0; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+
+.seg, .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.seg button { flex: 1; }
+button { font: 600 13px var(--sans); padding: 9px 13px; border: 1px solid var(--slate); border-radius: 8px;
+         background: var(--bg); color: var(--ink); cursor: pointer; }
+button:hover { border-color: var(--accent-text); }
+button[aria-pressed="true"], button.main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button:disabled { background: transparent; border-style: dashed; color: var(--ink-3); cursor: default; }
+
+input[type="range"] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 5px; margin: 8px 0; border-radius: 4px;
+  background: linear-gradient(to right, var(--accent) var(--fill, 0%), var(--slate) var(--fill, 0%)); cursor: pointer; }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); }
+input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); }
+input[type="range"]:focus-visible { outline-offset: 7px; }
+
+.reading { background: var(--bg); border: 1px solid var(--rule); border-radius: 8px; padding: 2px 12px; }
+.reading .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--rule); }
+.reading .row:last-child { border-bottom: 0; }
+.reading .k { font-size: 13.5px; color: var(--ink-2); }
+.reading .v { font: 500 13.5px var(--mono); text-align: right; }
+.reading .good, .reading .good b { color: var(--good-text); }
+.reading .warn { color: var(--gold-text); }
+.reading .bad { color: var(--bad-text); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 2px 0; font-size: 13px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { flex: none; width: 16px; height: 4px; border-radius: 2px; background: var(--key, var(--ink)); }
+.legend i.dot { width: 10px; height: 10px; border-radius: 50%; }
+.legend i.box { width: 12px; height: 12px; }
+.legend i.dash { background: repeating-linear-gradient(to right, var(--key) 0 5px, transparent 5px 8px); }
+.legend i.ring { width: 12px; height: 12px; border-radius: 50%; background: none; border: 2px solid var(--key); }
+
+.keys { margin: 14px 2px 0; font-size: 13px; color: var(--ink-2); }
+kbd { font: 12px var(--mono); padding: 1px 5px; border: 1px solid var(--slate); border-radius: 4px; background: var(--bg); color: var(--ink); }
+
+.how { margin-top: 26px; max-width: 76ch; }
+.how p { margin: 0 0 10px; }
+footer { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--ink-2); }
+
+/* the gallery */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 20px; margin: 22px 0 0; padding: 0; list-style: none; }
+.cards a { display: block; height: 100%; border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; background: var(--panel); color: var(--ink); text-decoration: none; }
+.cards a:hover { border-color: var(--accent-text); }
+.cards img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-bottom: 1px solid var(--rule); }
+.cards h2 { margin: 12px 14px 4px; font-size: 1.1rem; }
+.cards p { margin: 0 14px 14px; font-size: 14.5px; color: var(--ink-2); }
+
+@media (max-width: 800px) {
+  .wrap { padding: 14px 16px 32px; }
+  h1 { font-size: 1.65rem; }
+  .demo { grid-template-columns: minmax(0, 1fr); padding: 10px; }
+  .keys { display: none; }
+}
+@media (hover: none) and (pointer: coarse) {
+  button { min-height: 44px; }
+  input[type="range"]::-webkit-slider-thumb { width: 24px; height: 24px; }
+}
+@media (forced-colors: active) {
+  .verdict .dot, .legend i { forced-color-adjust: none; }
+}

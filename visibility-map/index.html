@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What you can see from each spot in a room</title>
+  <meta name="description" content="A map of a room with walls. Each cell is coloured by how much of the floor you can see from it.">
+  <link rel="icon" href="../shared/favicon.svg">
+  <link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+  <main class="wrap">
+    <p class="back"><a href="../index.html">All 12 explainers</a></p>
+    <h1>What you can see from each spot in a room</h1>
+    <p class="intro">Each cell is coloured by how much of the floor you can see from it. More gold means you see more. Point at a cell to see its view.</p>
+
+    <div class="demo" id="demo">
+      <div>
+        <div class="verdict" id="verdict"><span class="dot"></span><span id="verdict-text"></span><small id="verdict-sub"></small></div>
+        <div class="stage"><canvas id="fig" tabindex="0" role="img" width="520" height="520" aria-label="A square room with dark walls. The floor is a grid of cells, more gold where more of the room is visible. A green ring marks the best cell and a red dot the worst. Arrow keys move the chosen cell."></canvas></div>
+        <div class="legend" aria-hidden="true">
+          <span><i class="ring" style="--key: var(--good)"></i> best cell</span>
+          <span><i class="dot" style="--key: var(--bad)"></i> worst cell</span>
+          <span><i class="box" style="--key: var(--gold)"></i> sees a lot</span>
+          <span><i class="box" style="--key: var(--panel); border: 1px solid var(--slate)"></i> sees little</span>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="ctl">
+          <span class="name" id="scene-name">Room</span>
+          <div class="seg" id="scene-seg" role="group" aria-labelledby="scene-name">
+            <button type="button" data-s="pillars" aria-pressed="true">Blocks</button>
+            <button type="button" data-s="shards" aria-pressed="false">Thin walls</button>
+            <button type="button" data-s="warren" aria-pressed="false">Both</button>
+          </div>
+        </div>
+        <div class="ctl">
+          <label for="res">Grid <span class="val" id="res-v">40×40</span></label>
+          <input type="range" id="res" min="20" max="64" step="2" value="40">
+        </div>
+        <div class="actions"><button id="reseed-btn" type="button">New room</button></div>
+        <div class="reading">
+          <div class="row"><span class="k">Best cell sees</span><span class="v good" id="r-best"></span></div>
+          <div class="row"><span class="k">Average cell sees</span><span class="v" id="r-mean"></span></div>
+          <div class="row"><span class="k">Worst cell sees</span><span class="v bad" id="r-blind"></span></div>
+          <div class="row"><span class="k">Chosen cell sees</span><span class="v" id="r-hover"></span></div>
+          <div class="row"><span class="k">Cells in the grid</span><span class="v" id="r-cells"></span></div>
+        </div>
+      </div>
+    </div>
+    <p class="keys">Keys: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> room type, <kbd>+</kbd> <kbd>−</kbd> grid size, <kbd>R</kbd> new room. With the figure focused, arrow keys move the chosen cell.</p>
+    <p class="sr-only" id="live" aria-live="polite"></p>
+
+    <section class="how">
+      <h2>How it works</h2>
+      <p>For each cell, the page sends a ray to every wall end and every place where two walls cross, and one ray just to each side of it. Each ray stops at the first wall it hits. The stop points, joined in order of angle, are the edge of what you can see. This shape is the visibility polygon.</p>
+      <p>The score of a cell is the area of its polygon divided by the area of the open floor.</p>
+      <p>One polygon is needed for each open cell, so a grid twice as fine costs four times as much work. That is why the map fills in over a moment.</p>
+    </section>
+
+    <footer><a href="https://github.com/max-lsne/visual-explainers/tree/main/visibility-map">Source code</a></footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>

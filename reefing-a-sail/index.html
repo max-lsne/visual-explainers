@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>When to make the sail smaller</title>
+  <meta name="description" content="Wind tips a sailing boat until the hull pushes back as hard. A smaller sail brings the boat up again.">
+  <link rel="icon" href="../shared/favicon.svg">
+  <link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+  <main class="wrap">
+    <p class="back"><a href="../index.html">All 12 explainers</a></p>
+    <h1>When to make the sail smaller</h1>
+    <p class="intro">The wind tips the boat until the hull pushes back as hard. With too much wind the rail goes under water. A smaller sail brings the boat up again.</p>
+
+    <div class="demo" id="demo">
+      <div>
+        <div class="verdict" id="verdict"><span class="dot"></span><span id="verdict-text"></span><small id="verdict-sub"></small></div>
+        <div class="stage"><canvas id="fig" role="img" width="520" height="420" aria-label="A boat seen from behind, tipped by the wind, with its sail and its angle. A scale below shows the good range and the angle at which the rail goes under."></canvas></div>
+      </div>
+      <div class="controls">
+        <div class="ctl">
+          <span class="name" id="boat-name">Boat</span>
+          <div class="seg" role="group" aria-labelledby="boat-name">
+            <button type="button" data-boat="catboat" aria-pressed="false">Catboat</button>
+            <button type="button" data-boat="sloop" aria-pressed="false">Sloop</button>
+            <button type="button" data-boat="keelboat" aria-pressed="false">Keelboat</button>
+            <button type="button" data-boat="gaffer" aria-pressed="true">Gaffer</button>
+          </div>
+        </div>
+        <div class="ctl">
+          <label for="in-W">Wind <span class="val" id="lab-W"></span></label>
+          <input type="range" id="in-W" min="4" max="45" step="1" value="36">
+        </div>
+        <div class="ctl">
+          <label for="in-R">Sail folded away <span class="val" id="lab-R"></span></label>
+          <input type="range" id="in-R" min="0" max="4" step="1" value="0">
+          <p class="note" id="r-note"></p>
+        </div>
+        <div class="actions">
+          <button class="main" id="find" type="button">Find the best sail size</button>
+          <button id="reset" type="button">Start again</button>
+        </div>
+        <div class="reading">
+          <div class="row"><span class="k">Angle of the boat (heel)</span><span class="v" id="r-heel"></span></div>
+          <div class="row"><span class="k">Sail area</span><span class="v" id="r-area"></span></div>
+          <div class="row"><span class="k">Rail goes under in a wind of</span><span class="v" id="r-rail"></span></div>
+        </div>
+      </div>
+    </div>
+    <p class="keys">Keys: <kbd>F</kbd> find the best size, <kbd>[</kbd> <kbd>]</kbd> more or less sail, <kbd>+</kbd> <kbd>−</kbd> wind, <kbd>1</kbd> to <kbd>4</kbd> boat, <kbd>R</kbd> start again.</p>
+    <p class="sr-only" id="live" aria-live="polite"></p>
+
+    <section class="how">
+      <h2>How it works</h2>
+      <p>The boat stops tipping when two turning forces are equal. The wind pushes the sail: <span class="math">½ρACV²h·cos²θ</span>. The hull pushes back: <span class="math">Δg·GM·sin θ</span>. Here <span class="math">V</span> is the wind speed, <span class="math">Δ</span> the mass and <span class="math">GM</span> the stiffness of the hull. This is a quadratic equation in <span class="math">sin θ</span>, solved exactly.</p>
+      <p>To reef is to fold away a part of the sail. The area <span class="math">A</span> gets smaller and the centre of the sail <span class="math">h</span> gets lower, so the push falls faster than the area.</p>
+      <p>The four boats are invented. Their numbers are plausible, not measured. The hull formula is the simple one for small angles, so large angles are only a rough picture. Do not use this page to sail.</p>
+    </section>
+
+    <footer><a href="https://github.com/max-lsne/visual-explainers/tree/main/reefing-a-sail">Source code</a></footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
