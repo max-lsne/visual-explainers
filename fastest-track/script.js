@@ -239,19 +239,20 @@
   }
 
   // ---------- readouts ----------
+  // the difference of two times as they are shown, so that the numbers on the page add up
+  const gap = (slow, fast) => Math.round(slow * 100) / 100 - Math.round(fast * 100) / 100;
   function updateTimes() {
     $('r-line').textContent = sims.line.T.toFixed(2) + ' s';
     $('r-arc').textContent = sims.arc.T.toFixed(2) + ' s';
     $('r-cyc').textContent = sims.cyc.T.toFixed(2) + ' s';
-    const lineT = sims.line.T, cyc = sims.cyc.T;
-    const gain = (lineT - cyc), pct = lineT > 0 ? gain / lineT * 100 : 0;
-    $('r-margin').textContent = gain.toFixed(2) + ' s (' + pct.toFixed(0) + '%)';
+    const gain = gap(sims.line.T, sims.cyc.T);
+    $('r-margin').textContent = gain.toFixed(2) + ' s (' + (gain / sims.line.T * 100).toFixed(0) + '%)';
   }
 
   const NAME = { line: 'straight line', arc: 'circle arc', cyc: 'cycloid' };
-  function result() {                          // the simulation step is 1/480 s, so gaps under 0.01 s are not given as numbers
-    const [first, second] = order, gap = second[1] - first[1];
-    return 'The ' + NAME[first[0]] + ' is first, the ' + NAME[second[0]] + ' is ' + (gap < 0.01 ? 'less than 0.01' : gap.toFixed(2)) + ' s behind';
+  function result() {
+    const [first, second] = order, d = gap(second[1], first[1]);
+    return 'The ' + NAME[first[0]] + ' is first, the ' + NAME[second[0]] + ' is ' + (d < 0.005 ? 'less than 0.01' : d.toFixed(2)) + ' s behind';
   }
   function setVerdict() {
     const v = $('verdict'); v.classList.remove('v-good', 'v-info');
