@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The bright curve inside a cup</title>
+  <meta name="description" content="Light reflects from a round wall and gathers on a bright curve. The page finds that curve from the rays only.">
+  <link rel="icon" href="../shared/favicon.svg">
+  <link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+  <main class="wrap">
+    <p class="back"><a href="../index.html">All 12 explainers</a></p>
+    <h1>The bright curve inside a cup</h1>
+    <p class="intro">Light hits a round mirror and bounces off. The reflected rays all touch one curve, and the light is bright there. Drag the light.</p>
+
+    <div class="demo" id="demo">
+      <div>
+        <div class="verdict" id="verdict"><span class="dot"></span><span id="verdict-text"></span><small id="verdict-sub"></small></div>
+        <div class="stage"><canvas id="fig" role="img" width="520" height="460" aria-label="A circle with many thin reflected rays inside it. A thick curve marks where neighbouring rays cross."></canvas></div>
+        <div class="legend" aria-hidden="true">
+          <span><i style="--key: var(--gold)"></i> mirror and light</span>
+          <span><i style="--key: var(--slate)"></i> reflected rays</span>
+          <span><i style="--key: var(--accent)"></i> bright curve</span>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="ctl">
+          <span class="name" id="mode-name">Light</span>
+          <div class="seg" id="mode-seg" role="group" aria-labelledby="mode-name">
+            <button type="button" data-m="point" aria-pressed="true">From a point</button>
+            <button type="button" data-m="parallel" aria-pressed="false">Parallel rays</button>
+          </div>
+        </div>
+        <div class="ctl" id="dist-ctl">
+          <label for="dist">Distance from the centre (R = radius) <span class="val" id="dist-v">1.00 R</span></label>
+          <input type="range" id="dist" min="0" max="600" step="5" value="100">
+        </div>
+        <div class="ctl">
+          <label for="aim">Direction <span class="val" id="aim-v">210°</span></label>
+          <input type="range" id="aim" min="0" max="359" step="1" value="210">
+        </div>
+        <div class="ctl">
+          <label for="rays">Rays drawn <span class="val" id="rays-v">120</span></label>
+          <input type="range" id="rays" min="16" max="220" step="1" value="120">
+        </div>
+        <div class="actions">
+          <button class="main" id="run-btn" type="button">Follow one ray</button>
+          <button id="rays-btn" type="button">Hide rays</button>
+        </div>
+        <div class="reading">
+          <div class="row"><span class="k">Curve</span><span class="v" id="r-kind"></span></div>
+          <div class="row"><span class="k">Cusps (sharp points)</span><span class="v" id="r-cusps"></span></div>
+        </div>
+      </div>
+    </div>
+    <p class="keys">Keys: <kbd>Space</kbd> follow one ray, <kbd>P</kbd> point or parallel, <kbd>R</kbd> rays, <kbd>←</kbd> <kbd>→</kbd> direction, <kbd>↑</kbd> <kbd>↓</kbd> distance.</p>
+    <p class="sr-only" id="live" aria-live="polite"></p>
+
+    <section class="how">
+      <h2>How it works</h2>
+      <p>At each point of the wall the ray leaves at the same angle at which it came in. The bright curve is the envelope of the reflected rays: the curve that every ray touches. It is called a caustic. The page finds it by crossing each ray with its neighbour, 1,200 times around the circle.</p>
+      <p>Two cases have a known answer. Parallel light gives a nephroid. A light on the wall gives a cardioid. The tests in the repository compare the computed curve with both formulas.</p>
+      <p>In a real cup only the wall that faces the light is lit, so you see a part of the curve. The page draws all of it. Near the centre of the circle the curve shrinks to a point.</p>
+    </section>
+
+    <footer><a href="https://github.com/max-lsne/visual-explainers/tree/main/cup-caustic">Source code</a></footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harmonograph: a drawing made by two pendulums</title>
+  <meta name="description" content="One pendulum moves a pen left and right, another moves it up and down. Friction makes the figure shrink to a point.">
+  <link rel="icon" href="../shared/favicon.svg">
+  <link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+  <main class="wrap">
+    <p class="back"><a href="../index.html">All 12 explainers</a></p>
+    <h1>Harmonograph: a drawing made by two pendulums</h1>
+    <p class="intro">One pendulum moves the pen left and right, one moves it up and down. Friction makes both swings smaller, so the line winds to the centre.</p>
+
+    <div class="demo" id="demo">
+      <div>
+        <div class="verdict" id="verdict"><span class="dot"></span><span id="verdict-text"></span><small id="verdict-sub"></small></div>
+        <div class="stage"><canvas id="harm" role="img" width="560" height="440" aria-label="A sheet of paper with one long curved line that winds from the edge to the centre."></canvas></div>
+      </div>
+      <div class="controls">
+        <div class="ctl">
+          <label for="fx">Left and right speed <span class="val" id="fx-v">2.00</span></label>
+          <input type="range" id="fx" min="1" max="4" step="0.01" value="2">
+        </div>
+        <div class="ctl">
+          <label for="fy">Up and down speed <span class="val" id="fy-v">3.01</span></label>
+          <input type="range" id="fy" min="1" max="4" step="0.01" value="3.01">
+        </div>
+        <div class="ctl">
+          <label for="phase">Head start of the first pendulum <span class="val" id="phase-v">0</span></label>
+          <input type="range" id="phase" min="0" max="180" step="1" value="0">
+        </div>
+        <div class="ctl">
+          <label for="decay">Friction <span class="val" id="decay-v">28</span></label>
+          <input type="range" id="decay" min="4" max="100" step="1" value="28">
+        </div>
+        <div class="actions"><button class="main" id="run-btn" type="button">Draw it</button></div>
+        <div class="reading">
+          <div class="row"><span class="k">Nearest simple ratio</span><span class="v" id="r-ratio"></span></div>
+          <div class="row"><span class="k">Distance from that ratio</span><span class="v" id="r-detune"></span></div>
+          <div class="row"><span class="k">Swings until it is half as large</span><span class="v" id="r-half"></span></div>
+        </div>
+      </div>
+    </div>
+    <p class="keys">Keys: <kbd>Space</kbd> draw or pause.</p>
+    <p class="sr-only" id="live" aria-live="polite"></p>
+
+    <section class="how">
+      <h2>How it works</h2>
+      <p>The pen is at <span class="math">x = e<sup>−dt</sup> sin(f<sub>x</sub>t + φ)</span> and <span class="math">y = e<sup>−dt</sup> sin(f<sub>y</sub>t)</span>. Here <span class="math">f</span> is the speed of each pendulum, <span class="math">φ</span> the head start and <span class="math">d</span> the friction.</p>
+      <p>Without friction, a simple ratio of the two speeds, such as 2 : 3, gives a closed line. This is a Lissajous figure, shown with dots when it exists. Friction makes each loop a little smaller than the one before.</p>
+      <p>Try speeds that are almost a simple ratio, such as 2.00 and 3.01. Each loop is then a little turned, and the lines make a pattern. Move one speed further away and the pattern breaks up.</p>
+    </section>
+
+    <footer><a href="https://github.com/max-lsne/visual-explainers/tree/main/harmonograph">Source code</a></footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>

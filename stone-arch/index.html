@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why a stone arch stands or falls</title>
+  <meta name="description" content="A stone arch stands if a line of pressure fits inside the stone. Change the thickness and the earth on top.">
+  <link rel="icon" href="../shared/favicon.svg">
+  <link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+  <main class="wrap">
+    <p class="back"><a href="../index.html">All 12 explainers</a></p>
+    <h1>Why a stone arch stands or falls</h1>
+    <p class="intro">The coloured line shows how the weight travels down through the stone. If no such line fits inside the arch, the arch falls.</p>
+
+    <div class="demo" id="demo">
+      <div>
+        <div class="verdict" id="verdict"><span class="dot"></span><span id="verdict-text"></span><small id="verdict-sub"></small></div>
+        <div class="stage"><canvas id="fig" role="img" width="560" height="470" aria-label="A stone arch with a coloured line of pressure through it. Dots mark where the line reaches the edge of the stone."></canvas></div>
+      </div>
+      <div class="controls">
+        <div class="ctl">
+          <label for="in-t">Thickness (R = radius) <span class="val" id="lab-t"></span></label>
+          <input type="range" id="in-t" min="40" max="220" step="1" value="90">
+        </div>
+        <div class="ctl">
+          <label for="in-fill">Earth on the sides <span class="val" id="lab-fill"></span></label>
+          <input type="range" id="in-fill" min="0" max="100" step="1" value="0">
+        </div>
+        <div class="ctl">
+          <label for="in-rise">Height, 1.00 = half circle <span class="val" id="lab-rise"></span></label>
+          <input type="range" id="in-rise" min="30" max="100" step="1" value="100">
+        </div>
+        <div class="ctl">
+          <span class="name" id="line-name">Line to draw, by its sideways push</span>
+          <div class="seg" role="group" aria-labelledby="line-name">
+            <button type="button" data-line="min" aria-pressed="true">Least</button>
+            <button type="button" data-line="seat" aria-pressed="false">Best fit</button>
+            <button type="button" data-line="max" aria-pressed="false">Most</button>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="main" id="pack" type="button">Add earth until it stands</button>
+          <button id="reset" type="button">Start again</button>
+        </div>
+        <div class="reading">
+          <div class="row"><span class="k">Thinnest arch that stands</span><span class="v" id="r-tmin"></span></div>
+          <div class="row"><span class="k">Safety factor (thickness ÷ thinnest)</span><span class="v" id="r-gsf"></span></div>
+          <div class="row"><span class="k">Sideways push ÷ weight of one half</span><span class="v" id="r-push"></span></div>
+          <div class="row"><span class="k">Weakest place</span><span class="v" id="r-bite"></span></div>
+        </div>
+      </div>
+    </div>
+    <p class="keys">Keys: <kbd>P</kbd> add earth, <kbd>[</kbd> <kbd>]</kbd> less or more earth, <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> line, <kbd>R</kbd> start again.</p>
+    <p class="sr-only" id="live" aria-live="polite"></p>
+
+    <section class="how">
+      <h2>How it works</h2>
+      <p>Stone is strong when it is pressed and weak when it is pulled. So the weight must go down the arch as pressure only. The path of the pressure is called the line of thrust. It has the shape of a hanging chain, turned upside down.</p>
+      <p>Heyman's safe theorem says: if one line of thrust fits inside the stone, the arch stands. The page cuts half of the arch into 72 pieces, tries many sideways pushes, and looks for a line that fits.</p>
+      <p>For a bare half circle the known smallest thickness is 0.1075 of the radius (Milankovitch). The page searches on a grid and gives 0.108. Earth on the sides presses the line back into the stone.</p>
+    </section>
+
+    <footer><a href="https://github.com/max-lsne/visual-explainers/tree/main/stone-arch">Source code</a></footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>

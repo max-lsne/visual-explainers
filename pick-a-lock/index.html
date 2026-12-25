@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How a pin lock opens, and why it can be picked</title>
+  <meta name="description" content="A cross section of a pin lock. Open it with the key, or pick it one pin at a time.">
+  <link rel="icon" href="../shared/favicon.svg">
+  <link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+  <main class="wrap">
+    <p class="back"><a href="../index.html">All 12 explainers</a></p>
+    <h1>How a pin lock opens, and why it can be picked</h1>
+    <p class="intro">The plug turns only when every gap between two pins is on the dashed line. A key does this in one move. A pick does it one pin at a time.</p>
+
+    <div class="demo" id="demo">
+      <div>
+        <div class="verdict" id="verdict"><span class="dot"></span><span id="verdict-text"></span><small id="verdict-sub"></small></div>
+        <div class="stage"><canvas id="fig" role="img" width="560" height="430" aria-label="A lock cut open from the side: springs, driver pins, a dashed line, key pins and the plug. Below, the order in which the pins bind."></canvas></div>
+        <div class="legend" aria-hidden="true">
+          <span><i class="box" style="--key: var(--bad)"></i> driver pin that blocks</span>
+          <span><i class="box" style="--key: var(--slate)"></i> key pin</span>
+          <span><i class="box" style="--key: var(--gold)"></i> under pressure</span>
+          <span><i class="box" style="--key: var(--good)"></i> set</span>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="actions">
+          <button class="main" id="step" type="button">Pick the next pin</button>
+          <button id="pick" type="button">Pick all</button>
+          <button id="key" type="button">Use the key</button>
+          <button id="reset" type="button">Lock again</button>
+        </div>
+        <div class="reading">
+          <div class="row"><span class="k">Pins set</span><span class="v" id="r-set"></span></div>
+          <div class="row"><span class="k">Pin under pressure now</span><span class="v" id="r-bind"></span></div>
+          <div class="row"><span class="k">Lift that each pin needs</span><span class="v" id="r-cuts"></span></div>
+        </div>
+        <div class="ctl">
+          <label for="in-tol">Play in the lock <span class="val" id="lab-tol"></span></label>
+          <input type="range" id="in-tol" min="0" max="100" step="5" value="55">
+          <p class="note" id="tol-note"></p>
+        </div>
+        <div class="ctl">
+          <span class="name" id="sec-name">Driver pins</span>
+          <div class="seg" id="seg-sec" role="group" aria-labelledby="sec-name">
+            <button type="button" data-sec="0" aria-pressed="true">Plain</button>
+            <button type="button" data-sec="1" aria-pressed="false">Some spools</button>
+          </div>
+        </div>
+        <div class="ctl">
+          <label for="in-pins">Pins <span class="val" id="lab-pins"></span></label>
+          <input type="range" id="in-pins" min="3" max="6" step="1" value="5">
+        </div>
+        <div class="actions"><button id="rekey" type="button">New lock</button></div>
+      </div>
+    </div>
+    <p class="keys">Keys: <kbd>N</kbd> or <kbd>Space</kbd> next pin, <kbd>P</kbd> pick all, <kbd>K</kbd> key, <kbd>R</kbd> lock again, <kbd>X</kbd> new lock, <kbd>D</kbd> driver pins, <kbd>[</kbd> <kbd>]</kbd> pins, <kbd>−</kbd> <kbd>=</kbd> play.</p>
+    <p class="sr-only" id="live" aria-live="polite"></p>
+
+    <section class="how">
+      <h2>How it works</h2>
+      <p>Each hole has a key pin below, a driver pin above, and a spring. A driver pin that crosses the dashed line stops the plug. The right key lifts each pair by its own height, so all gaps meet the line.</p>
+      <p>Picking works because the holes are never perfectly in line. Turn the plug a little, and one driver pin is pressed before the others. Lift it to the line and it stays there. Then the next one is pressed. In this model, a lock with no play has no such order, and only the key opens it.</p>
+      <p>A spool is a driver pin with a narrow middle. It catches too early and needs a second touch. This is a simple model, not a real lock.</p>
+    </section>
+
+    <footer><a href="https://github.com/max-lsne/visual-explainers/tree/main/pick-a-lock">Source code</a></footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
