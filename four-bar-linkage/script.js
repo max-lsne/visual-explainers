@@ -1,6 +1,6 @@
 /* The Chebyshev linkage: base 4, two legs of 5, a coupler of 2, and a pen on the coupler.
    The drive is the angle of the coupler. For each angle, the joint C is where two circles meet.
-   The straight part is the high side of the pen's curve.
+   The straight part is the low side of the pen's curve, where the legs cross. The high side is a round arc.
    World units: 1 length unit = 46. All drawing is on a sheet 560 wide that is scaled to the canvas. */
 (() => {
   'use strict';
@@ -10,8 +10,8 @@
   const O1 = { x: -2 * K, y: 0 }, O2 = { x: 2 * K, y: 0 }, LEG = 5 * K, CPL = 2 * K;
 
   const S = {
-    t: 0.5, runBU: 1.3,         // place of the pen on the coupler, length to check in units
-    phi: 0, omega: 0.9,   // coupler angle; at 0 the pen is in the middle of the straight part
+    t: 0.5, runBU: 3.4,         // place of the pen on the coupler, length to check in units
+    phi: Math.PI, omega: 0.9,   // coupler angle; at pi the pen is in the middle of the straight part
     playing: false, dragging: false,
   };
 
@@ -61,9 +61,9 @@
     return { C: Cpt, D: at(CPL), P: at(S.t * CPL) };
   }
 
-  // ---------- the closed curve of the pen, and how straight its high side is ----------
+  // ---------- the closed curve of the pen, and how straight its low side is ----------
   let curve = [], flat = [], ymin = 0, ymax = 1, spread = 0, yMid = 0, view = null;
-  const low = (p) => p.y > (ymin + ymax) / 2 && Math.abs(p.x) <= S.runBU * K / 2;
+  const low = (p) => p.y < (ymin + ymax) / 2 && Math.abs(p.x) <= S.runBU * K / 2;
   function rebuild() {
     curve = [];
     for (let i = 0, N = 1440; i < N; i++) { const phi = TAU * i / N, c = solve(phi); curve.push({ phi, x: c.P.x, y: c.P.y, C: c.C, D: c.D }); }
@@ -167,7 +167,7 @@
   const ptEl = $('point'), rnEl = $('run');
   ptEl.value = Math.round(S.t * 100); rnEl.value = Math.round(S.runBU * 100);
   function fillSlider(el, v, min, max) { el.style.setProperty('--fill', (v - min) / (max - min) * 100 + '%'); }
-  function syncLabels() { fillSlider(ptEl, S.t * 100, 30, 70); fillSlider(rnEl, S.runBU * 100, 50, 260); }
+  function syncLabels() { fillSlider(ptEl, S.t * 100, 30, 70); fillSlider(rnEl, S.runBU * 100, 100, 400); }
   ptEl.addEventListener('input', () => { S.t = +ptEl.value / 100; syncLabels(); rebuild(); draw(); });
   rnEl.addEventListener('input', () => { S.runBU = +rnEl.value / 100; syncLabels(); rebuild(); draw(); });
   $('run-btn').addEventListener('click', () => setPlaying(!S.playing));

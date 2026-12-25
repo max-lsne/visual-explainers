@@ -12,7 +12,7 @@
   <main class="wrap">
     <p class="back"><a href="../index.html">All 12 explainers</a></p>
     <h1>Four bars that draw an almost straight line</h1>
-    <p class="intro">The bars only turn around their joints. The pen in the middle of the short bar still moves almost straight on the high part of its path.</p>
+    <p class="intro">The bars only turn around their joints. The pen in the middle of the short bar still moves almost straight on the low part of its path.</p>
 
     <div class="demo" id="demo">
       <div>
@@ -33,7 +33,7 @@
         </div>
         <div class="ctl">
           <label for="run">Length to check <span class="val" id="run-v"></span></label>
-          <input type="range" id="run" min="50" max="260" step="5" value="130">
+          <input type="range" id="run" min="100" max="400" step="5" value="340">
         </div>
         <div class="actions">
           <button class="main" id="run-btn" type="button">Run</button>
@@ -53,7 +53,8 @@
     <section class="how">
       <h2>How it works</h2>
       <p>Two bars of length 5 turn around fixed points that are 4 apart. A bar of length 2 joins their ends. This is the Chebyshev linkage. A turning bar can only draw circles, but the pen on the joining bar draws a longer, flatter curve.</p>
-      <p>The high side of the curve is not exactly straight. A longer length gives a larger change in height.</p>
+      <p>The low side of the curve is not exactly straight. Its height changes by less than 0.01 units over a length of 3.6 units. After that it turns up quickly: move "Length to check" to 4 to see it.</p>
+      <p>The middle of the short bar is the best place for the pen. A pen that is 2% of the bar away from it makes the line more than six times worse. The page measures the curve at 1,440 positions of the bar.</p>
     </section>
 
     <footer><a href="https://github.com/max-lsne/visual-explainers/tree/main/four-bar-linkage">Source code</a></footer>
