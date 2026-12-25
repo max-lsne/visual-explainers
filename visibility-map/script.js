@@ -68,7 +68,7 @@
   }
 
   function inPoly(p, poly) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if (((a.y > p.y) !== (b.y > p.y)) && (p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x)) c = !c; } return c; }
-  function freeSpace(p) { if (p.x < 0.012 || p.x > 0.988 || p.y < 0.012 || p.y > 0.988) return false; for (const poly of obstacles) if (inPoly(p, poly)) return false; return true; }
+  function freeSpace(p) { if (p.x <= 0 || p.x >= 1 || p.y <= 0 || p.y >= 1) return false; for (const poly of obstacles) if (inPoly(p, poly)) return false; return true; }
 
   // ---- the visibility polygon ----
   const EPS = 1e-9;

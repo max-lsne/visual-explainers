@@ -10,6 +10,11 @@ function blocks(p, q, { a, b }) {
   return side(a, b, p) * side(a, b, q) < 0 && side(p, q, a) * side(p, q, b) < 0;
 }
 
+test('every cell outside the blocks gets a score, also next to the wall', () => {
+  Object.assign(page.S, { scene: 'shards', seed: 1 }); page.buildScene();
+  for (const grid of [20, 40, 64]) for (let i = 0; i < grid; i++) for (let j = 0; j < grid; j++) assert.ok(page.freeSpace({ x: (i + 0.5) / grid, y: (j + 0.5) / grid }), `${grid}: ${i}, ${j}`);
+});
+
 for (const scene of ['pillars', 'shards', 'warren']) {
   test(`${scene}: the visible area agrees with a line-of-sight test on 62,500 points`, () => {
     const rand = random(7), N = 250;
